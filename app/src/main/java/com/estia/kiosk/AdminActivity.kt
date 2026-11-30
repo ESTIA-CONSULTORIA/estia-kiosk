@@ -79,12 +79,12 @@ class AdminActivity : Activity() {
         selected.clear()
         switches.clear()
         val col = column()
-        col.addView(title("Configuración del kiosco"))
+        col.addView(title("Configuración de ESTIA Lock"))
 
         col.addView(label(
             if (policy.isOwner) "✔ Control total activo (Device Owner)"
             else "⚠ Plan B: no es Device Owner. Se usa el vigilante de accesibilidad. " +
-                "Actívelo en Ajustes > Accesibilidad > Estia Kiosk – Vigilante."
+                "Actívelo en Ajustes > Accesibilidad > ESTIA Lock – Vigilante."
         ))
         if (prefs.lastBlocked.isNotEmpty()) {
             col.addView(label("Última app cerrada por el vigilante:\n" + prefs.lastBlocked))
@@ -157,7 +157,7 @@ class AdminActivity : Activity() {
         })
         col.addView(button("Modo mantenimiento (15 min)") { startMaintenance() })
         col.addView(button("Cambiar PIN") { showSetPin(first = false) })
-        col.addView(button("Desactivar kiosco por completo") { confirmUninstall() })
+        col.addView(button("Desactivar ESTIA Lock por completo") { confirmUninstall() })
         col.addView(button("Cerrar sin guardar") { finish() })
 
         setContentView(scroll(col))
@@ -176,13 +176,13 @@ class AdminActivity : Activity() {
 
     private fun confirmUninstall() {
         AlertDialog.Builder(this)
-            .setTitle("Desactivar kiosco")
+            .setTitle("Desactivar ESTIA Lock")
             .setMessage("Se quitarán todos los bloqueos y la app dejará de ser administradora del equipo. ¿Continuar?")
             .setPositiveButton("Desactivar") { _, _ ->
                 try { stopLockTask() } catch (_: Exception) { }
                 prefs.maintenanceUntil = Long.MAX_VALUE
                 policy.uninstallKiosk()
-                toast("Kiosco desactivado")
+                toast("ESTIA Lock desactivado")
                 finish()
             }
             .setNegativeButton("Cancelar", null)

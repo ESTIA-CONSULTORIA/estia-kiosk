@@ -1,4 +1,4 @@
-# Estia Kiosk – Bloqueo de tablets Android (Expendio)
+# ESTIA Lock – Control seguro de dispositivos (antes Estia Kiosk) · Bloqueo de tablets Android (Expendio)
 
 Deja la tablet usable **solo** para las apps que el administrador marque
 (Soft Restaurant y Calculadora), sin restablecer el equipo.

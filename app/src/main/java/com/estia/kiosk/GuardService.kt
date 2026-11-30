@@ -21,6 +21,10 @@ class GuardService : AccessibilityService() {
         if (pkg == packageName || isSystemSafe(pkg)) return
         if (prefs.inSchedule() && pkg in prefs.allowed) return
 
+        prefs.lastBlocked = "%s | %s | %s".format(
+            pkg, event.className ?: "?",
+            java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.ROOT).format(java.util.Date())
+        )
         startActivity(
             Intent(this, LauncherActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)

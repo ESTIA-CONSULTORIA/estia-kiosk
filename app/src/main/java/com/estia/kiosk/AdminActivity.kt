@@ -83,6 +83,9 @@ class AdminActivity : Activity() {
             else "⚠ Plan B: no es Device Owner. Se usa el vigilante de accesibilidad. " +
                 "Actívelo en Ajustes > Accesibilidad > Estia Kiosk – Vigilante."
         ))
+        if (prefs.lastBlocked.isNotEmpty()) {
+            col.addView(label("Última app cerrada por el vigilante:\n" + prefs.lastBlocked))
+        }
         if (!policy.isOwner) {
             col.addView(button("Abrir ajustes de accesibilidad") {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

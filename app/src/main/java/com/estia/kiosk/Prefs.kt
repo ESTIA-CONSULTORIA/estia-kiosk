@@ -53,6 +53,11 @@ class Prefs(ctx: Context) {
         return if (s <= e) now in s until e else (now >= s || now < e)
     }
 
+    // ---- Diagnóstico: última app que el vigilante cerró ----
+    var lastBlocked: String
+        get() = sp.getString("lastBlocked", "") ?: ""
+        set(v) { sp.edit().putString("lastBlocked", v).apply() }
+
     // ---- PIN ----
     fun hasPin() = sp.getString("pinHash", null) != null
 

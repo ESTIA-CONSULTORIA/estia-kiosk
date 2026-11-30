@@ -53,26 +53,12 @@ class LauncherActivity : Activity() {
             setPadding(dp(24), dp(32), dp(24), dp(24))
         }
 
-        // Banda blanca con el logo de ESTIA Lock (el logo está diseñado para fondo claro).
-        root.addView(LinearLayout(this).apply {
-            setBackgroundColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(dp(16), dp(12), dp(16), dp(12))
-            addView(android.widget.ImageView(context).apply {
-                setImageResource(R.drawable.logo_estia_lock)
-                adjustViewBounds = true
-                layoutParams = LinearLayout.LayoutParams(dp(280), LinearLayout.LayoutParams.WRAP_CONTENT)
-            })
+        // Logo del cliente (Expendio). Tocarlo 7 veces seguidas abre la configuración (pide PIN).
+        val title = android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.logo_expendio)
+            adjustViewBounds = true
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { bottomMargin = dp(20) }
-        })
-
-        val title = TextView(this).apply {
-            text = "Expendio"
-            textSize = 30f
-            setTextColor(Color.WHITE)
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(24))
+                .apply { bottomMargin = dp(24) }
             setOnClickListener {
                 val now = System.currentTimeMillis()
                 taps = if (now - lastTap < 1500) taps + 1 else 1
@@ -97,12 +83,26 @@ class LauncherActivity : Activity() {
                 root.addView(grid)
             }
         }
+        // Pie: ESTIA Lock sobre banda blanca (el logo está diseñado para fondo claro) y ESTIA Systems.
+        root.addView(LinearLayout(this).apply {
+            setBackgroundColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            addView(android.widget.ImageView(context).apply {
+                setImageResource(R.drawable.logo_estia_lock)
+                adjustViewBounds = true
+                layoutParams = LinearLayout.LayoutParams(dp(280), LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = dp(40) }
+        })
+
         root.addView(android.widget.ImageView(this).apply {
             setImageResource(R.drawable.logo_estia_systems)
             adjustViewBounds = true
             layoutParams = LinearLayout.LayoutParams(dp(220), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = dp(40)
+                topMargin = dp(16)
             }
         })
         setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Color.parseColor("#080F1E")) })

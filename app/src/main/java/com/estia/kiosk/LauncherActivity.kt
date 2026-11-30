@@ -49,9 +49,18 @@ class LauncherActivity : Activity() {
     private fun build() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#0B1F3A"))
+            setBackgroundColor(Color.parseColor("#080F1E"))
             setPadding(dp(24), dp(32), dp(24), dp(24))
         }
+
+        root.addView(android.widget.ImageView(this).apply {
+            setImageResource(R.drawable.logo_estia_systems)
+            adjustViewBounds = true
+            layoutParams = LinearLayout.LayoutParams(dp(260), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = dp(16)
+            }
+        })
 
         val title = TextView(this).apply {
             text = "Expendio"
@@ -83,7 +92,7 @@ class LauncherActivity : Activity() {
                 root.addView(grid)
             }
         }
-        setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Color.parseColor("#0B1F3A")) })
+        setContentView(ScrollView(this).apply { addView(root); setBackgroundColor(Color.parseColor("#080F1E")) })
     }
 
     /** Apps autorizadas que realmente están instaladas y se pueden abrir. */

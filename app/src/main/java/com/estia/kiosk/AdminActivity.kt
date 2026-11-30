@@ -8,7 +8,10 @@ import android.provider.Settings
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.CheckBox
+import android.graphics.Color
+import android.view.Gravity
+import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,7 +24,7 @@ class AdminActivity : Activity() {
 
     private val prefs by lazy { Prefs(this) }
     private val policy by lazy { Policy(this) }
-    private val appChecks = LinkedHashMap<String, CheckBox>()
+    private val selected = LinkedHashSet<String>()
     private val switches = LinkedHashMap<Switch, (Boolean) -> Unit>()
     private var failed = 0
 
@@ -73,7 +76,7 @@ class AdminActivity : Activity() {
     // ----------------------------------------------------------------- Main
 
     private fun showMain() {
-        appChecks.clear()
+        selected.clear()
         switches.clear()
         val col = column()
         col.addView(title("Configuración del kiosco"))
@@ -94,9 +97,10 @@ class AdminActivity : Activity() {
 
         // ---- Apps permitidas
         col.addView(section("Aplicaciones permitidas"))
-        col.addView(label("Marque solo lo que el personal puede usar. Todo lo demás queda bloqueado."))
+        col.addView(label("Toque los íconos de lo que el personal puede usar (✔ = permitida). Todo lo demás queda bloqueado."))
         val pm = packageManager
         val firstRun = prefs.allowed.isEmpty()
+        val grid = GridLayout(this).apply { columnCount = 4 }
         policy.launchablePackages()
             .filter { it != packageName }
             .map { pkg ->
@@ -105,13 +109,9 @@ class AdminActivity : Activity() {
             }
             .sortedBy { it.second.lowercase() }
             .forEach { (pkg, name, isDefault) ->
-                val cb = CheckBox(this).apply {
-                    text = "$name\n$pkg"
-                    isChecked = pkg in prefs.allowed || (firstRun && isDefault)
-                }
-                appChecks[pkg] = cb
-                col.addView(cb)
+                grid.addView(appTile(pkg, name, pkg in prefs.allowed || (firstRun && isDefault)))
             }
+        col.addView(grid)
 
         // ---- Funciones bloqueadas
         col.addView(section("Funciones del equipo"))
@@ -148,7 +148,7 @@ class AdminActivity : Activity() {
             }
             prefs.startMinutes = s
             prefs.endMinutes = e
-            prefs.allowed = appChecks.filter { it.value.isChecked }.keys
+            prefs.allowed = selected.toSet()
             for ((sw, setter) in switches) setter(sw.isChecked)
             policy.apply()
             Ticker.schedule(this)
@@ -220,8 +220,56 @@ class AdminActivity : Activity() {
         setPadding(dp(20), dp(24), dp(20), dp(24))
     }
 
-    private fun scroll(child: LinearLayout) = ScrollView(this).apply {
-        addView(child, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    /** Encabezado con el logo de ESTIA Systems (fondo Azul Estia 01) y debajo el contenido con scroll. */
+    private fun scroll(child: LinearLayout): LinearLayout {
+        val header = LinearLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#080F1E"))
+            gravity = Gravity.CENTER
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.logo_estia_systems)
+                adjustViewBounds = true
+                layoutParams = LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
+        }
+        val sv = ScrollView(this).apply {
+            addView(child, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(sv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+    }
+
+    /** Ícono de una app; al tocarlo se marca o desmarca como permitida. */
+    private fun appTile(pkg: String, name: String, initiallyOn: Boolean): LinearLayout {
+        if (initiallyOn) selected.add(pkg)
+        val tile = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(10), dp(4), dp(10))
+            layoutParams = GridLayout.LayoutParams().apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                setMargins(dp(3), dp(3), dp(3), dp(3))
+            }
+        }
+        tile.addView(ImageView(this).apply {
+            setImageDrawable(try { packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null })
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        })
+        val txt = TextView(this).apply { textSize = 11f; gravity = Gravity.CENTER; maxLines = 2 }
+        tile.addView(txt)
+        fun paint() {
+            val on = pkg in selected
+            tile.setBackgroundColor(Color.parseColor(if (on) "#BFD8FF" else "#F2F4F8"))
+            txt.text = (if (on) "✔ " else "") + name
+        }
+        tile.setOnClickListener { if (!selected.add(pkg)) selected.remove(pkg); paint() }
+        paint()
+        return tile
     }
 
     private fun title(t: String) = TextView(this).apply { text = t; textSize = 24f; setPadding(0, 0, 0, dp(12)) }

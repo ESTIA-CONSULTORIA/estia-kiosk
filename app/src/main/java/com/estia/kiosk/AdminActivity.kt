@@ -220,16 +220,16 @@ class AdminActivity : Activity() {
         setPadding(dp(20), dp(24), dp(20), dp(24))
     }
 
-    /** Encabezado con el logo de ESTIA Systems (fondo Azul Estia 01) y debajo el contenido con scroll. */
+    /** Encabezado con el logo de ESTIA Lock (fondo blanco) y debajo el contenido con scroll. */
     private fun scroll(child: LinearLayout): LinearLayout {
         val header = LinearLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#080F1E"))
+            setBackgroundColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             addView(ImageView(context).apply {
-                setImageResource(R.drawable.logo_estia_systems)
+                setImageResource(R.drawable.logo_estia_lock)
                 adjustViewBounds = true
-                layoutParams = LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT)
+                layoutParams = LinearLayout.LayoutParams(dp(280), ViewGroup.LayoutParams.WRAP_CONTENT)
             })
         }
         val sv = ScrollView(this).apply {

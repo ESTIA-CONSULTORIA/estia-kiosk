@@ -6,10 +6,18 @@ import android.view.accessibility.AccessibilityEvent
 
 /**
  * PLAN B: si el equipo no se pudo volver Device Owner, este servicio de accesibilidad
- * detecta cualquier app no autorizada y regresa al kiosco al instante.
+ * detecta apps no autorizadas y regresa al kiosco.
  * Con Device Owner activo no hace nada (el sistema ya bloquea).
+ *
+ * Reglas para no estorbar al sistema:
+ *  - Solo se bloquean paquetes que son APPS ABIERTABLES (tienen ícono en el menú).
+ *    Ventanas de servicios, permisos, teclados y diálogos del sistema se ignoran.
+ *  - Válvula de seguridad: si el vigilante se dispara demasiadas veces en poco
+ *    tiempo (bucle), se pausa 5 minutos para que nunca deje al equipo encerrado.
  */
 class GuardService : AccessibilityService() {
+
+    private val recentKicks = ArrayDeque<Long>()
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -20,6 +28,19 @@ class GuardService : AccessibilityService() {
         if (prefs.inMaintenance()) return
         if (pkg == packageName || isSystemSafe(pkg)) return
         if (prefs.inSchedule() && pkg in prefs.allowed) return
+        // Solo se bloquean apps que el usuario puede abrir desde el menú.
+        if (!isLaunchable(pkg)) return
+
+        // Válvula de seguridad contra bucles.
+        val now = System.currentTimeMillis()
+        recentKicks.addLast(now)
+        while (recentKicks.isNotEmpty() && now - recentKicks.first() > 30_000L) recentKicks.removeFirst()
+        if (recentKicks.size > 12) {
+            prefs.maintenanceUntil = now + 5 * 60_000L
+            recentKicks.clear()
+            prefs.lastBlocked = "PAUSA AUTOMATICA 5 min (bucle) | $pkg"
+            return
+        }
 
         prefs.lastBlocked = "%s | %s | %s".format(
             pkg, event.className ?: "?",
@@ -30,6 +51,10 @@ class GuardService : AccessibilityService() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
     }
+
+    private fun isLaunchable(pkg: String): Boolean = try {
+        packageManager.getLaunchIntentForPackage(pkg) != null
+    } catch (_: Exception) { false }
 
     private fun isSystemSafe(pkg: String): Boolean {
         val p = pkg.lowercase()

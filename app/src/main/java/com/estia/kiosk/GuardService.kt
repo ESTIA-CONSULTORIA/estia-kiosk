@@ -33,6 +33,12 @@ class GuardService : AccessibilityService() {
 
     private fun isSystemSafe(pkg: String): Boolean {
         val p = pkg.lowercase()
+        // Cualquier teclado instalado (sea cual sea su nombre) nunca se bloquea.
+        try {
+            val imm = getSystemService(android.content.Context.INPUT_METHOD_SERVICE)
+                as android.view.inputmethod.InputMethodManager
+            if (imm.inputMethodList.any { it.packageName == pkg }) return true
+        } catch (_: Exception) { }
         return p == "android" || p.contains("systemui") || p.contains("inputmethod") ||
             p.contains("keyboard") || p.contains("honeyboard") || p.contains("gboard") ||
             p.contains("latin")

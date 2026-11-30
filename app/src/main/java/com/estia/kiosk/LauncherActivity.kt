@@ -95,9 +95,9 @@ class LauncherActivity : Activity() {
                     setImageResource(res)
                     adjustViewBounds = true
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    maxHeight = dp(38)
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                        .apply { setMargins(dp(8), 0, dp(8), 0) }
+                    // Misma ALTURA para ambos logos (recortados a su contenido): se ven del mismo tamaño.
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(32))
+                        .apply { setMargins(dp(14), 0, dp(14), 0) }
                 })
             }
         }

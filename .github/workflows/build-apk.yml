@@ -20,8 +20,27 @@ jobs:
         with:
           gradle-version: 8.7
 
+      - name: Preparar firma fija (si existe el secreto)
+        env:
+          KS_B64: ${{ secrets.ESTIA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/estia-lock.jks"
+            echo "ESTIA_KEYSTORE_PATH=$RUNNER_TEMP/estia-lock.jks" >> "$GITHUB_ENV"
+            echo "Firma fija ACTIVA"
+          else
+            echo "Sin secreto de firma: se usa la firma de depuración (cambia en cada compilación)"
+          fi
+
       - name: Compilar
+        env:
+          ESTIA_KEYSTORE_PASS: ${{ secrets.ESTIA_KEYSTORE_PASS }}
         run: gradle assembleDebug --no-daemon
+
+      - name: Mostrar huella de la firma
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          $APKSIGNER verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -i "SHA-256" || true
 
       - uses: actions/upload-artifact@v4
         with:

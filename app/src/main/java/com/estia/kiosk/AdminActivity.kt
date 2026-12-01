@@ -8,6 +8,7 @@ import android.provider.Settings
 import android.text.InputType
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.GridLayout
@@ -40,8 +41,9 @@ class AdminActivity : Activity() {
         col.addView(title("Administrador"))
         val pin = pinField("PIN")
         col.addView(pin)
+        col.addView(showPinBox(pin))
         col.addView(button("Entrar") {
-            if (prefs.checkPin(pin.text.toString())) {
+            if (prefs.checkPin(pin.text.toString().trim())) {
                 showMain()
             } else {
                 failed++
@@ -61,11 +63,12 @@ class AdminActivity : Activity() {
         val b = pinField("Repetir PIN")
         col.addView(a)
         col.addView(b)
+        col.addView(showPinBox(a, b))
         col.addView(button("Guardar PIN") {
-            val p = a.text.toString()
+            val p = a.text.toString().trim()
             when {
                 p.length < 4 -> toast("Mínimo 4 dígitos")
-                p != b.text.toString() -> toast("Los PIN no coinciden")
+                p != b.text.toString().trim() -> toast("Los PIN no coinciden")
                 else -> { prefs.setPin(p); toast("PIN guardado"); showMain() }
             }
         })
@@ -140,8 +143,9 @@ class AdminActivity : Activity() {
         // ---- Acciones
         col.addView(section("Acciones"))
         col.addView(button("Guardar y aplicar") {
-            val s = parseTime(start.text.toString())
-            val e = parseTime(end.text.toString())
+            // Campo vacío = se conserva el valor actual (ya no bloquea el guardado).
+            val s = if (start.text.isBlank()) prefs.startMinutes else parseTime(start.text.toString())
+            val e = if (end.text.isBlank()) prefs.endMinutes else parseTime(end.text.toString())
             if (s == null || e == null) {
                 toast("Horario inválido. Use HH:mm, por ejemplo 09:00")
                 return@button
@@ -279,6 +283,17 @@ class AdminActivity : Activity() {
     private fun pinField(h: String) = EditText(this).apply {
         hint = h
         inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+    }
+    /** Casilla "Mostrar PIN": deja ver los dígitos escritos para comprobar que son los correctos. */
+    private fun showPinBox(vararg fields: EditText) = CheckBox(this).apply {
+        text = "Mostrar PIN"
+        setOnCheckedChangeListener { _, on ->
+            for (f in fields) {
+                f.inputType = InputType.TYPE_CLASS_NUMBER or
+                    (if (on) InputType.TYPE_NUMBER_VARIATION_NORMAL else InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+                f.setSelection(f.text.length)
+            }
+        }
     }
     private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_SHORT).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
